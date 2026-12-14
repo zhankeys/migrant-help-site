@@ -1,0 +1,10 @@
+---
+import { markLabels, type Mark } from '../data/services';
+interface Props { marks: Mark[] }
+const { marks } = Astro.props;
+---
+{marks.length > 0 && (
+  <div class="tags">
+    {marks.map((m) => <span class="tag">{markLabels[m]}</span>)}
+  </div>
+)}

@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Marks from '../../components/Marks.astro';
+import { categories } from '../../data/services';
+---
+<Base title="Услуги">
+  <h1>Все услуги</h1>
+  <p class="lead">Выберите услугу, чтобы скачать бланк или заказать заполнение.</p>
+  <input type="search" id="q" placeholder="Поиск: патент, регистрация, ВНЖ..." aria-label="Поиск услуги" />
+
+  {categories.map((c) => (
+    <section data-cat>
+      <h2 id={c.slug}>{c.title}</h2>
+      <div class="grid">
+        {c.services.map((s) => (
+          <a class="card" href={`/uslugi/${s.slug}`} data-search={`${s.title} ${s.includes} ${c.title}`.toLowerCase()}>
+            <h3>{s.title}</h3>
+            <p>{s.includes}</p>
+            <Marks marks={s.marks} />
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  const input = document.getElementById('q') as HTMLInputElement;
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('section[data-cat]').forEach((sec) => {
+      let shown = 0;
+      sec.querySelectorAll<HTMLElement>('[data-search]').forEach((el) => {
+        const ok = !q || (el.dataset.search ?? '').includes(q);
+        el.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      sec.style.display = shown ? '' : 'none';
+    });
+  });
+</script>

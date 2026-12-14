@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories } from '../data/services';
+import { SITE } from '../config';
+---
+<Base>
+  <h1>Помощь с миграционными документами в России</h1>
+  <p class="lead">Патент, регистрация, РВП, ВНЖ, гражданство. Скачайте актуальный бланк и заполните сами, или пришлите документы в чат — мы заполним за вас.</p>
+  <p><a class="btn" href={SITE.telegram}>Написать в Telegram</a> &nbsp; <a class="btn btn-ghost" href="/uslugi">Все услуги</a></p>
+
+  <h2>Как мы можем помочь</h2>
+  <div class="grid">
+    <div class="card"><h3>Бланк самостоятельно</h3><p>Актуальный бланк, образец заполнения и список документов.</p></div>
+    <div class="card"><h3>Заполнение под ключ</h3><p>Пришлите фото документов в чат, мы вернём готовый заполненный бланк.</p></div>
+    <div class="card"><h3>Проверка</h3><p>Вы заполнили сами, мы проверим бланк и комплект документов.</p></div>
+    <div class="card"><h3>Консультация</h3><p>Подскажем, какой статус вам нужен, какие сроки и куда идти.</p></div>
+  </div>
+
+  <h2>Разделы</h2>
+  <div class="grid">
+    {categories.map((c) => (
+      <a class="card" href={`/uslugi#${c.slug}`}>
+        <h3>{c.title}</h3>
+        <p>{c.intro}</p>
+      </a>
+    ))}
+  </div>
+</Base>

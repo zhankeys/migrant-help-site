@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { allServices } from '../data/services';
+const rows = allServices.flatMap((s) => (s.blanks ?? []).map((b) => ({ ...b, service: s })));
+const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
+---
+<Base title="Бланки">
+  <h1>Бланки</h1>
+  <p class="lead">Все бланки с датой последней проверки актуальности.</p>
+  {rows.length > 0 ? (
+    <ul class="list">
+      {rows.map((r) => (
+        <li>
+          <a href={r.file} download>{r.title}</a> — <a href={`/uslugi/${r.service.slug}`}>{r.service.title}</a><br />
+          <small>Проверено {fmt(r.checked)} · <a href={r.source} rel="nofollow noopener">источник</a></small>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="note">Бланки добавляются. Нужный бланк можно запросить в чате.</p>
+  )}
+</Base>
