@@ -9,7 +9,7 @@ const CHECKED = '2026-12-14';
 const b = (title: string, file: string, source: string): Blank => ({
   title,
   file: `/blanki/${file}`,
-  source: `${G}/${source}/`,
+  source: source.includes('#') ? `${G}/${source}` : `${G}/${source}/`,
   checked: CHECKED,
 });
 
@@ -61,5 +61,11 @@ export const blanksBySlug: Record<string, Blank[]> = {
   ],
   'vnzh-dublikat': [
     b('Заявление о выдаче дубликата ВНЖ (Excel)', 'zayavlenie-vnzh-dublikat.xls', '74344224/d8b01b57742d3a84cbe3048d71fc60a9'),
+  ],
+  'grazhdanstvo-zayavlenie': [
+    b('Заявление о приёме в гражданство РФ (Word)', 'zayavlenie-grazhdanstvo.docx', '408052321/#block_11000'),
+  ],
+  'grazhdanstvo-rebenka': [
+    b('Заявление о приёме в гражданство РФ ребёнка (Word)', 'zayavlenie-grazhdanstvo-rebenka.docx', '408052321/#block_13000'),
   ],
 };
