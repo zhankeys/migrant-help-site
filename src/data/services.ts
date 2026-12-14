@@ -6,6 +6,8 @@
 //   'gosuslugi' — можно подать через Госуслуги
 //   'visit'     — нужен личный визит в МВД, МФЦ или ММЦ
 
+import { blanksBySlug } from './blanks';
+
 export type Mark = 'blank' | 'gosuslugi' | 'visit';
 
 export interface Blank {
@@ -30,7 +32,7 @@ export interface Category {
   services: Service[];
 }
 
-export const categories: Category[] = [
+const rawCategories: Category[] = [
   {
     slug: 'registraciya',
     title: 'Въезд, пребывание и регистрация',
@@ -151,6 +153,11 @@ export const categories: Category[] = [
     ],
   },
 ];
+
+export const categories: Category[] = rawCategories.map((c) => ({
+  ...c,
+  services: c.services.map((s) => ({ ...s, blanks: s.blanks ?? blanksBySlug[s.slug] ?? [] })),
+}));
 
 export const allServices = categories.flatMap((c) =>
   c.services.map((s) => ({ ...s, category: c })),

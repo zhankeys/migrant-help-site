@@ -1,7 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { allServices } from '../data/services';
-const rows = allServices.flatMap((s) => (s.blanks ?? []).map((b) => ({ ...b, service: s })));
+const seen = new Set<string>();
+const rows = allServices
+  .flatMap((s) => (s.blanks ?? []).map((b) => ({ ...b, service: s })))
+  .filter((r) => (seen.has(r.file) ? false : (seen.add(r.file), true)));
 const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
 ---
 <Base title="Бланки">
