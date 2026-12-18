@@ -9,7 +9,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
 ---
 <Base title="Бланки">
   <h1>Бланки</h1>
-  <p class="lead">Все бланки с датой последней проверки актуальности.</p>
+  <p class="lead">Все бланки с датой последней проверки актуальности. Не получается заполнить? <a href="#chat" data-open-chat>Заполним за вас</a>.</p>
   {rows.length > 0 ? (
     <ul class="list">
       {rows.map((r) => (
@@ -20,6 +20,6 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
       ))}
     </ul>
   ) : (
-    <p class="note">Бланки добавляются. Нужный бланк можно запросить в чате.</p>
+    <p class="note">Бланки добавляются. Нужный бланк можно <a href="#chat" data-open-chat>запросить в чате</a>.</p>
   )}
 </Base>

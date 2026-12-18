@@ -2,15 +2,17 @@
 import Base from '../../layouts/Base.astro';
 import Marks from '../../components/Marks.astro';
 import { categories } from '../../data/services';
+import { look } from '../../data/look';
 ---
 <Base title="Услуги">
   <h1>Все услуги</h1>
   <p class="lead">Выберите услугу, чтобы скачать бланк или заказать заполнение.</p>
+  <p class="hint">Не нашли свою ситуацию? <a href="#chat" data-open-chat>Спросите в чате</a>, подскажем.</p>
   <input type="search" id="q" placeholder="Поиск: патент, регистрация, ВНЖ..." aria-label="Поиск услуги" />
 
   {categories.map((c) => (
     <section data-cat>
-      <h2 id={c.slug}>{c.title}</h2>
+      <h2 id={c.slug} class="cat-h"><span class="ico" style={`--hue:${look(c.slug).hue}`}>{look(c.slug).icon}</span>{c.title}</h2>
       <div class="grid">
         {c.services.map((s) => (
           <a class="card" href={`/uslugi/${s.slug}`} data-search={`${s.title} ${s.includes} ${c.title}`.toLowerCase()}>
@@ -39,3 +41,9 @@ import { categories } from '../../data/services';
     });
   });
 </script>
+
+<style>
+  .cat-h { display: flex; align-items: center; gap: 12px; scroll-margin-top: 90px; }
+  .cat-h .ico { margin: 0; width: 42px; height: 42px; font-size: 21px; }
+  .hint { color: var(--muted); margin: -4px 0 16px; }
+</style>
