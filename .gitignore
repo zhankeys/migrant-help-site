@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+server/chat-data.json
+server/chat-files/

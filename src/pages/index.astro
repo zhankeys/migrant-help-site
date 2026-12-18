@@ -1,28 +1,109 @@
 ---
 import Base from '../layouts/Base.astro';
-import { categories } from '../data/services';
-import { SITE } from '../config';
+import { categories, allServices } from '../data/services';
+import { look } from '../data/look';
+const blanksCount = new Set(allServices.flatMap((s) => (s.blanks ?? []).map((b) => b.file))).size;
 ---
 <Base>
-  <h1>Помощь с миграционными документами в России</h1>
-  <p class="lead">Патент, регистрация, РВП, ВНЖ, гражданство. Скачайте актуальный бланк и заполните сами, или пришлите документы в чат — мы заполним за вас.</p>
-  <p><a class="btn" href={SITE.telegram}>Написать в Telegram</a> &nbsp; <a class="btn btn-ghost" href="/uslugi">Все услуги</a></p>
+  <section class="hero">
+    <div class="blob b1" aria-hidden="true"></div>
+    <div class="blob b2" aria-hidden="true"></div>
+    <div class="hero-text">
+      <span class="pill"><span class="live"></span> Консультант на связи в чате</span>
+      <h1>Помощь с миграционными <span class="grad">документами в России</span></h1>
+      <p class="lead">Патент, регистрация, РВП, ВНЖ, гражданство. Скачайте актуальный бланк и заполните сами, или пришлите документы в чат — мы заполним за вас.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#chat" data-open-chat>💬 Задать вопрос консультанту</a>
+        <a class="btn btn-ghost" href="/uslugi">Все услуги</a>
+      </div>
+      <ul class="stats">
+        <li><b>{allServices.length}</b><span>услуг</span></li>
+        <li><b>{blanksCount}</b><span>официальных бланков</span></li>
+        <li><b>9–21</b><span>консультант в чате, МСК</span></li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="doc d1"><span>📄</span><b>Уведомление о прибытии</b><i></i><i></i><i class="s"></i><em>✓ Заполнено</em></div>
+      <div class="doc d2"><span>💼</span><b>Патент на работу</b><i></i><i class="s"></i></div>
+      <div class="bubble-art">Пришлите фото паспорта, остальное заполним мы 👍</div>
+    </div>
+  </section>
 
-  <h2>Как мы можем помочь</h2>
+  <h2 class="reveal">Как мы можем помочь</h2>
   <div class="grid">
-    <div class="card"><h3>Бланк самостоятельно</h3><p>Актуальный бланк, образец заполнения и список документов.</p></div>
-    <div class="card"><h3>Заполнение под ключ</h3><p>Пришлите фото документов в чат, мы вернём готовый заполненный бланк.</p></div>
-    <div class="card"><h3>Проверка</h3><p>Вы заполнили сами, мы проверим бланк и комплект документов.</p></div>
-    <div class="card"><h3>Консультация</h3><p>Подскажем, какой статус вам нужен, какие сроки и куда идти.</p></div>
+    <div class="card"><div class="ico" style="--hue:#e9f8ef">⬇️</div><h3>Бланк самостоятельно</h3><p>Актуальный бланк, образец заполнения и список документов.</p></div>
+    <div class="card"><div class="ico" style="--hue:#eaf1fd">✍️</div><h3>Заполнение под ключ</h3><p>Пришлите фото документов в чат, мы вернём готовый заполненный бланк.</p></div>
+    <div class="card"><div class="ico" style="--hue:#fff1e0">🔍</div><h3>Проверка</h3><p>Вы заполнили сами, мы проверим бланк и комплект документов.</p></div>
+    <div class="card"><div class="ico" style="--hue:#f1ecff">💬</div><h3>Консультация</h3><p>Подскажем, какой статус вам нужен, какие сроки и куда идти.</p></div>
   </div>
 
-  <h2>Разделы</h2>
+  <h2 class="reveal">Как это работает</h2>
+  <ol class="steps">
+    <li class="reveal"><b>1</b><h3>Напишите в чат</h3><p>Опишите ситуацию своими словами или выберите услугу.</p></li>
+    <li class="reveal" style="--d:120ms"><b>2</b><h3>Пришлите фото</h3><p>Паспорт, миграционная карта, другие документы — прямо в окне чата.</p></li>
+    <li class="reveal" style="--d:240ms"><b>3</b><h3>Получите готовый бланк</h3><p>Консультант заполнит и пришлёт файл, подскажет, куда идти.</p></li>
+  </ol>
+
+  <h2 class="reveal">Разделы</h2>
   <div class="grid">
     {categories.map((c) => (
       <a class="card" href={`/uslugi#${c.slug}`}>
+        <div class="ico" style={`--hue:${look(c.slug).hue}`}>{look(c.slug).icon}</div>
         <h3>{c.title}</h3>
         <p>{c.intro}</p>
       </a>
     ))}
   </div>
+
+  <section class="cta-band reveal">
+    <div>
+      <h2>Не знаете, с чего начать?</h2>
+      <p>Напишите консультанту, подскажем бесплатно, какой документ вам нужен.</p>
+    </div>
+    <a class="btn btn-light" href="#chat" data-open-chat>Открыть чат</a>
+  </section>
 </Base>
+
+<style>
+  .hero { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; align-items: center; padding: 44px 40px; margin-top: -8px; border-radius: 28px; overflow: hidden;
+    background: linear-gradient(135deg, #ffffff 0%, #eef3ff 55%, #f4efff 100%); border: 1px solid #e3e8f6; box-shadow: var(--shadow); }
+  .hero-text, .hero-art { position: relative; z-index: 1; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(50px); opacity: .55; animation: float 14s ease-in-out infinite alternate; }
+  .b1 { width: 340px; height: 340px; background: #9cc0ff; right: -80px; top: -120px; }
+  .b2 { width: 260px; height: 260px; background: #ffc59c; left: 35%; bottom: -160px; animation-delay: -6s; }
+  @keyframes float { to { transform: translate(-40px, 30px) scale(1.1); } }
+  .pill { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #dfe6f5; border-radius: 99px; padding: 6px 14px 6px 10px; font-size: 13.5px; font-weight: 700; color: var(--fg); margin-bottom: 16px; box-shadow: var(--shadow); }
+  .live { width: 9px; height: 9px; border-radius: 50%; background: #33d17a; box-shadow: 0 0 0 0 rgba(51,209,122,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(51,209,122,0); } 100% { box-shadow: 0 0 0 0 rgba(51,209,122,0); } }
+  .grad { background: linear-gradient(100deg, var(--accent), var(--accent-2) 60%, var(--warm)); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% auto; animation: shine 6s linear infinite alternate; }
+  @keyframes shine { to { background-position: 100% center; } }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 26px; }
+  .stats { list-style: none; display: flex; flex-wrap: wrap; gap: 28px; padding: 0; margin: 0; }
+  .stats b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .stats span { font-size: 13.5px; color: var(--muted); }
+
+  .hero-art { height: 300px; }
+  .doc { position: absolute; background: #fff; border-radius: 16px; padding: 18px; width: 230px; box-shadow: 0 24px 48px -20px rgba(20,40,90,.35); border: 1px solid #e8ecf5; animation: bob 6s ease-in-out infinite; }
+  .doc span { font-size: 26px; display: block; margin-bottom: 6px; }
+  .doc b { display: block; font-size: 14px; margin-bottom: 10px; }
+  .doc i { display: block; height: 8px; border-radius: 4px; background: #e9edf6; margin-bottom: 7px; }
+  .doc i.s { width: 60%; }
+  .doc em { display: inline-block; margin-top: 6px; font-style: normal; font-size: 12px; font-weight: 700; color: #1d7a45; background: #e9f8ef; padding: 3px 9px; border-radius: 99px; }
+  .d1 { left: 10px; top: 10px; transform: rotate(-4deg); }
+  .d2 { right: 0; top: 120px; transform: rotate(5deg); animation-delay: -3s; width: 200px; }
+  .bubble-art { position: absolute; left: 40px; bottom: 0; max-width: 240px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; padding: 12px 15px; border-radius: 18px 18px 18px 5px; box-shadow: 0 16px 30px -14px rgba(31,95,191,.8); animation: bob 5s ease-in-out infinite; animation-delay: -1.5s; }
+  @keyframes bob { 50% { translate: 0 -10px; } }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding: 32px 22px; } .hero-art { display: none; } }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; counter-reset: s; }
+  .steps li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); position: relative; }
+  .steps li b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 800; margin-bottom: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .steps h3 { margin: 0 0 6px; font-size: 17px; }
+  .steps p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .cta-band { margin-top: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 32px 36px; border-radius: 24px; color: #fff;
+    background: linear-gradient(120deg, var(--accent) 0%, #3b7ff0 50%, var(--accent-2) 100%); box-shadow: 0 24px 50px -24px rgba(31,95,191,.8); }
+  .cta-band h2 { margin: 0 0 6px; }
+  .cta-band p { margin: 0; opacity: .9; }
+  .btn-light { background: #fff; color: var(--accent) !important; }
+</style>

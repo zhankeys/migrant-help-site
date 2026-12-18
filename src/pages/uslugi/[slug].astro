@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import Marks from '../../components/Marks.astro';
 import { allServices } from '../../data/services';
-import { SITE } from '../../config';
 
 export function getStaticPaths() {
   return allServices.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
@@ -27,14 +26,14 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
       ))}
     </ul>
   ) : (
-    <p class="note">Бланк для этой услуги скоро появится. Пока напишите нам в чат — пришлём актуальный бланк или заполним за вас.</p>
+    <p class="note">Бланк для этой услуги скоро появится. Пока <a href="#chat" data-open-chat>напишите нам в чат</a> — пришлём актуальный бланк или заполним за вас.</p>
   )}
 
   <h2>Заказать помощь</h2>
   <div class="grid">
-    <div class="card"><h3>Заполнение под ключ</h3><p>Пришлите в чат фото паспорта и других документов, вернём готовый бланк.</p></div>
-    <div class="card"><h3>Проверка</h3><p>Пришлите заполненный бланк, укажем ошибки.</p></div>
-    <div class="card"><h3>Консультация</h3><p>Опишите ситуацию, подскажем, что делать.</p></div>
+    <a class="card" href="#chat" data-open-chat={`Здравствуйте! Нужно заполнить под ключ: ${service.title}`}><div class="ico" style="--hue:#eaf1fd">✍️</div><h3>Заполнение под ключ</h3><p>Пришлите в чат фото паспорта и других документов, вернём готовый бланк.</p></a>
+    <a class="card" href="#chat" data-open-chat={`Здравствуйте! Хочу проверить заполненный бланк: ${service.title}`}><div class="ico" style="--hue:#fff1e0">🔍</div><h3>Проверка</h3><p>Пришлите заполненный бланк, укажем ошибки.</p></a>
+    <a class="card" href="#chat" data-open-chat={`Здравствуйте! Вопрос по услуге: ${service.title}`}><div class="ico" style="--hue:#f1ecff">💬</div><h3>Консультация</h3><p>Опишите ситуацию, подскажем, что делать.</p></a>
   </div>
-  <p style="margin-top:20px"><a class="btn" href={SITE.telegram}>Написать в Telegram</a></p>
+  <p style="margin-top:24px"><a class="btn" href="#chat" data-open-chat={`Здравствуйте! Вопрос по услуге: ${service.title}`}>💬 Написать консультанту</a></p>
 </Base>

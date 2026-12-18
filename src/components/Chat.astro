@@ -1,0 +1,345 @@
+---
+import { CHAT, SITE } from '../config';
+const quick = CHAT.quick;
+---
+<aside id="chat" class="chat" aria-label="Чат с консультантом" data-api={CHAT.api} data-greeting={CHAT.greeting} data-tg={SITE.telegram}>
+  <div class="chat-head">
+    <div class="chat-ava" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.2 0-8 2.1-8 5v1.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V19c0-2.9-3.8-5-8-5Z"/></svg>
+      <span class="chat-dot" data-dot></span>
+    </div>
+    <div class="chat-who">
+      <strong>{CHAT.consultant}</strong>
+      <small data-status>{CHAT.hours}</small>
+    </div>
+    <button class="chat-x" type="button" data-close aria-label="Свернуть чат">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="chat-body" data-body>
+    <div class="msg op intro"><div class="bubble">{CHAT.greeting}</div></div>
+    <div class="chips" data-chips>
+      {quick.map((q) => <button type="button" class="chip">{q}</button>)}
+    </div>
+    <div data-list></div>
+    <form class="contact-card" data-contact hidden>
+      <p><b>Как с вами связаться?</b><br />Если закроете страницу, ответим по телефону или в Telegram.</p>
+      <input name="name" placeholder="Ваше имя" autocomplete="name" maxlength="80" />
+      <input name="contact" placeholder="Телефон или @telegram" autocomplete="tel" maxlength="80" required />
+      <div class="row"><button class="btn btn-sm" type="submit">Сохранить</button><button class="link" type="button" data-skip>Пропустить</button></div>
+    </form>
+    <div class="msg op typing" data-typing hidden><div class="bubble"><i></i><i></i><i></i></div></div>
+  </div>
+
+  <div class="chat-file" data-filebar hidden>
+    <span data-filename></span>
+    <button type="button" data-fileclear aria-label="Убрать файл">×</button>
+  </div>
+  <form class="chat-input" data-form>
+    <label class="chat-attach" title="Прикрепить фото или документ">
+      <input type="file" data-file accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.rtf" hidden />
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
+    </label>
+    <textarea data-text rows="1" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
+    <button class="chat-send" type="submit" aria-label="Отправить">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
+    </button>
+  </form>
+  <p class="chat-foot">Отвечает живой специалист. Можно прислать фото паспорта и документов.</p>
+</aside>
+
+<button id="chat-launch" class="chat-launch" type="button" aria-label="Открыть чат с консультантом">
+  <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" transform="translate(0 1.5)"/></svg>
+  <span class="chat-launch-text">Чат с консультантом</span>
+  <span class="badge" data-badge hidden>1</span>
+</button>
+
+<script>
+  type Msg = { id: number; from: 'user' | 'op' | 'sys'; text: string; ts: number; file?: { name: string; type: string }; local?: boolean; failed?: boolean };
+
+  const root = document.getElementById('chat')!;
+  const launch = document.getElementById('chat-launch')!;
+  const API = root.dataset.api!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
+  const list = $('list'), body = $('body'), form = $<HTMLFormElement>('form'), text = $<HTMLTextAreaElement>('text');
+  const fileIn = $<HTMLInputElement>('file'), filebar = $('filebar'), typing = $('typing');
+  const contact = $<HTMLFormElement>('contact'), chips = $('chips'), dot = $('dot'), status = $('status');
+  const badge = launch.querySelector<HTMLElement>('[data-badge]')!;
+
+  const LS = 'chat.v1';
+  const store = JSON.parse(localStorage.getItem(LS) || '{}');
+  if (!store.sid) store.sid = (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '');
+  store.msgs ??= [] as Msg[];
+  store.last ??= 0;
+  const persist = () => localStorage.setItem(LS, JSON.stringify({ ...store, msgs: store.msgs.slice(-200) }));
+  persist();
+
+  // ----- открыть / свернуть -----
+  const wide = matchMedia('(min-width: 1200px)');
+  const isOpen = () => document.documentElement.classList.contains('chat-open');
+  function setOpen(open: boolean, remember = true) {
+    document.documentElement.classList.toggle('chat-open', open);
+    if (remember) { store.closed = !open; persist(); }
+    if (open) { badge.hidden = true; store.unread = 0; persist(); scrollDown(); if (!wide.matches) text.focus(); poll(); }
+  }
+  setOpen(wide.matches ? !store.closed : false, false);
+  wide.addEventListener('change', () => setOpen(wide.matches ? !store.closed : false, false));
+  launch.addEventListener('click', () => setOpen(true));
+  $('close').addEventListener('click', () => setOpen(false));
+  document.querySelectorAll('[data-open-chat]').forEach((el) => el.addEventListener('click', (e) => {
+    e.preventDefault();
+    setOpen(true);
+    const t = (el as HTMLElement).dataset.openChat;
+    if (t) { text.value = t; text.dispatchEvent(new Event('input')); }
+    text.focus();
+  }));
+
+  // ----- отрисовка -----
+  const time = (ts: number) => new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  function render(m: Msg) {
+    const el = document.createElement('div');
+    el.className = `msg ${m.from}${m.failed ? ' failed' : ''}`;
+    el.dataset.id = String(m.id);
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    if (m.file) {
+      const isImg = m.file.type.startsWith('image/');
+      const href = m.local ? '' : `${API}/file?sid=${store.sid}&id=${m.id}`;
+      if (isImg && href) {
+        const a = document.createElement('a'); a.href = href; a.target = '_blank';
+        const img = document.createElement('img'); img.src = href; img.alt = m.file.name; img.loading = 'lazy';
+        img.onload = scrollDown;
+        a.append(img); b.append(a);
+      } else {
+        const a = document.createElement(href ? 'a' : 'span') as HTMLAnchorElement;
+        a.className = 'file'; if (href) { a.href = href; a.target = '_blank'; }
+        a.textContent = `📎 ${m.file.name}`;
+        b.append(a);
+      }
+    }
+    if (m.text) { const p = document.createElement('div'); p.textContent = m.text; b.append(p); }
+    const t = document.createElement('small');
+    t.textContent = m.failed ? 'Не отправлено · нажмите, чтобы повторить' : time(m.ts);
+    el.append(b, t);
+    return el;
+  }
+  function renderAll() {
+    list.replaceChildren(...store.msgs.map(render));
+    chips.hidden = store.msgs.some((m: Msg) => m.from === 'user');
+    scrollDown();
+  }
+  function scrollDown() { requestAnimationFrame(() => (body.scrollTop = body.scrollHeight)); }
+  renderAll();
+
+  // ----- приём сообщений -----
+  let online = false, pollTimer = 0, failCount = 0;
+  function setStatus(on: boolean | null) {
+    online = !!on;
+    dot.className = 'chat-dot' + (on ? ' on' : on === null ? ' off' : '');
+    status.textContent = on ? 'В сети · отвечаем за несколько минут' : on === null ? 'Нет связи с сервером' : 'Оставьте сообщение, мы ответим';
+  }
+  async function poll() {
+    clearTimeout(pollTimer);
+    try {
+      const r = await fetch(`${API}/messages?sid=${store.sid}&after=${store.last}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      failCount = 0;
+      setStatus(j.online);
+      let newOp = 0;
+      for (const m of j.messages as Msg[]) {
+        store.last = Math.max(store.last, m.id);
+        if (store.msgs.some((x: Msg) => x.id === m.id)) continue;
+        if (m.from === 'user') continue; // свои сообщения уже показаны
+        store.msgs.push(m); list.append(render(m)); newOp++;
+      }
+      if (newOp) {
+        typing.hidden = true; scrollDown();
+        if (!isOpen()) { store.unread = (store.unread || 0) + newOp; badge.textContent = String(store.unread); badge.hidden = false; launch.classList.add('ping'); }
+      }
+      persist();
+    } catch { failCount++; setStatus(null); }
+    const hasDialog = store.msgs.length > 0;
+    const delay = failCount ? Math.min(60000, 5000 * failCount) : isOpen() && hasDialog ? 3000 : hasDialog ? 10000 : 30000;
+    pollTimer = window.setTimeout(poll, document.hidden ? Math.max(delay, 20000) : delay);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  if (store.unread) { badge.textContent = String(store.unread); badge.hidden = false; }
+  poll();
+
+  // ----- отправка -----
+  let pendingFile: File | null = null;
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files?.[0];
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { alertMsg('Файл больше 10 МБ. Сожмите фото или пришлите по частям.'); fileIn.value = ''; return; }
+    pendingFile = f; $('filename').textContent = `📎 ${f.name}`; filebar.hidden = false; text.focus();
+  });
+  $('fileclear').addEventListener('click', () => { pendingFile = null; fileIn.value = ''; filebar.hidden = true; });
+
+  function alertMsg(t: string) {
+    const m: Msg = { id: -Date.now(), from: 'sys', text: t, ts: Date.now() };
+    list.append(render(m)); scrollDown();
+  }
+  const toB64 = (f: File) => new Promise<string>((res, rej) => {
+    const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f);
+  });
+
+  async function sendMsg(payload: { text?: string; file?: File | null }, existing?: HTMLElement) {
+    const tmp: Msg = { id: -Date.now(), from: 'user', text: payload.text || '', ts: Date.now(), local: true, file: payload.file ? { name: payload.file.name, type: payload.file.type } : undefined };
+    const el = render(tmp);
+    if (existing) existing.replaceWith(el); else list.append(el);
+    el.classList.add('sending');
+    chips.hidden = true; scrollDown();
+    try {
+      const r = await fetch(`${API}/send`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sid: store.sid, text: payload.text, page: location.pathname + ' — ' + document.title, name: store.name, contact: store.contact,
+          file: payload.file ? { name: payload.file.name, type: payload.file.type, data: await toB64(payload.file) } : undefined }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.message) throw new Error(j.error || 'Нет связи');
+      const m: Msg = j.message;
+      store.msgs.push(m); store.last = Math.max(store.last, m.id); persist();
+      const done = render(m); el.replaceWith(done);
+      if (!online) setTimeout(() => { typing.hidden = true; }, 0); else { typing.hidden = false; setTimeout(() => (typing.hidden = true), 8000); }
+      const userCount = store.msgs.filter((x: Msg) => x.from === 'user').length;
+      if (userCount === 1 && !store.contact && !store.skipContact) { contact.hidden = false; list.after(contact); scrollDown(); }
+      poll();
+    } catch (e) {
+      el.classList.remove('sending'); el.classList.add('failed');
+      el.querySelector('small')!.textContent = 'Не отправлено · нажмите, чтобы повторить';
+      el.addEventListener('click', () => sendMsg(payload, el), { once: true });
+      if (!document.querySelector('.msg.sys.tg')) {
+        const s = render({ id: 0, from: 'sys', text: '', ts: Date.now() });
+        s.classList.add('tg');
+        s.querySelector('.bubble')!.innerHTML = `Сейчас не получается отправить сообщение. Попробуйте ещё раз или напишите нам <a href="${root.dataset.tg}" target="_blank" rel="noopener">в Telegram</a>.`;
+        s.querySelector('small')!.remove();
+        list.append(s); scrollDown();
+      }
+    }
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = text.value.trim();
+    if (!t && !pendingFile) return;
+    sendMsg({ text: t, file: pendingFile });
+    text.value = ''; text.style.height = '';
+    pendingFile = null; fileIn.value = ''; filebar.hidden = true;
+  });
+  text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  text.addEventListener('input', () => { text.style.height = ''; text.style.height = Math.min(text.scrollHeight, 140) + 'px'; });
+  chips.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (b) sendMsg({ text: b.textContent!.trim() });
+  });
+
+  contact.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(contact);
+    store.name = String(fd.get('name') || '').trim(); store.contact = String(fd.get('contact') || '').trim(); persist();
+    contact.hidden = true;
+    fetch(`${API}/send`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sid: store.sid, name: store.name, contact: store.contact, contactOnly: true }) })
+      .then((r) => r.json()).then((j) => { if (j.message) { store.msgs.push(j.message); store.last = Math.max(store.last, j.message.id); persist(); list.append(render(j.message)); scrollDown(); } })
+      .catch(() => {});
+  });
+  $('skip').addEventListener('click', () => { store.skipContact = true; persist(); contact.hidden = true; });
+</script>
+
+<style is:global>
+  :root { --chat-w: 380px; }
+  .chat {
+    position: fixed; z-index: 40; right: 0; top: 0; bottom: 0; width: var(--chat-w);
+    display: flex; flex-direction: column; background: #fff;
+    border-left: 1px solid var(--line); box-shadow: -12px 0 40px -24px rgba(20, 40, 90, .35);
+    transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .chat-open .chat { transform: none; }
+  @media (min-width: 1200px) {
+    body { transition: padding-right .35s cubic-bezier(.2,.8,.2,1); }
+    .chat-open body { padding-right: var(--chat-w); }
+  }
+  @media (max-width: 1199px) {
+    .chat { top: auto; bottom: 0; right: 0; left: 0; width: auto; height: min(640px, 100dvh); border-radius: 20px 20px 0 0; transform: translateY(105%); box-shadow: 0 -20px 60px rgba(10, 30, 80, .3); }
+    .chat-open .chat { transform: none; }
+    .chat-open body { overflow: hidden; }
+  }
+  @media (min-width: 640px) and (max-width: 1199px) {
+    .chat { left: auto; right: 20px; bottom: 20px; width: 380px; height: min(620px, calc(100dvh - 40px)); border-radius: 20px; transform: translateY(20px) scale(.96); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s; }
+    .chat-open .chat { transform: none; opacity: 1; pointer-events: auto; }
+    .chat-open body { overflow: auto; }
+  }
+
+  .chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: var(--head-h, 68px); color: #fff;
+    background: linear-gradient(120deg, var(--accent) 0%, #3b7ff0 60%, #6a5cf6 100%); }
+  @media (max-width: 1199px) { .chat-head { border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; } }
+  .chat-ava { position: relative; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; flex: none; }
+  .chat-dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: #f5b740; border: 2px solid #3b7ff0; }
+  .chat-dot.on { background: #33d17a; animation: pulse 2s infinite; }
+  .chat-dot.off { background: #b8bcc6; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(51,209,122,.6); } 70% { box-shadow: 0 0 0 8px rgba(51,209,122,0); } 100% { box-shadow: 0 0 0 0 rgba(51,209,122,0); } }
+  .chat-who { flex: 1; min-width: 0; line-height: 1.25; }
+  .chat-who small { display: block; opacity: .85; font-size: 12.5px; }
+  .chat-x { background: rgba(255,255,255,.15); border: 0; color: #fff; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+  .chat-x:hover { background: rgba(255,255,255,.28); }
+
+  .chat-body { flex: 1; overflow-y: auto; padding: 16px 14px 8px; background:
+    radial-gradient(circle at 20% 0%, rgba(59,127,240,.07), transparent 40%), #f6f8fc; scroll-behavior: smooth; }
+  .msg { display: flex; flex-direction: column; margin: 0 0 10px; max-width: 86%; animation: msgIn .3s ease both; }
+  .msg.user { margin-left: auto; align-items: flex-end; }
+  .msg.sys { max-width: 100%; align-items: center; }
+  .msg .bubble { padding: 10px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.op .bubble { background: #fff; border: 1px solid #e6e9f2; border-bottom-left-radius: 5px; }
+  .msg.user .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+  .msg.user .bubble a { color: #fff; }
+  .msg.sys .bubble { background: #fff6e5; color: #7a5310; font-size: 13px; text-align: center; border-radius: 10px; }
+  .msg small { font-size: 11px; color: var(--muted); margin-top: 3px; padding: 0 4px; }
+  .msg.sending { opacity: .6; }
+  .msg.failed { cursor: pointer; }
+  .msg.failed .bubble { background: #d64545; }
+  .msg.failed small { color: #d64545; }
+  .msg img { display: block; max-width: 220px; max-height: 240px; border-radius: 10px; margin-bottom: 4px; }
+  .msg .file { display: inline-block; font-weight: 600; margin-bottom: 2px; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+  .chip { border: 1px solid #cfdcf5; background: #fff; color: var(--accent); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; transition: all .15s; }
+  .chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-1px); }
+  .typing .bubble { display: flex; gap: 4px; padding: 13px 14px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  .contact-card { background: #fff; border: 1px solid #e6e9f2; border-radius: 14px; padding: 12px; margin: 4px 0 12px; animation: msgIn .3s ease both; }
+  .contact-card p { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); }
+  .contact-card p b { color: var(--fg); }
+  .contact-card input { width: 100%; font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 6px; }
+  .contact-card .row { display: flex; align-items: center; gap: 12px; }
+  .contact-card .link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+  .chat-file { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; font-size: 13px; background: #eef3fd; color: var(--accent); }
+  .chat-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-file button { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--muted); }
+  .chat-input { display: flex; align-items: flex-end; gap: 6px; padding: 10px 10px 6px; border-top: 1px solid #eceef4; background: #fff; }
+  .chat-input textarea { flex: 1; resize: none; border: 1px solid #dfe3ec; border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.35; max-height: 140px; outline: none; background: #f8f9fc; transition: border-color .15s, background .15s; }
+  .chat-input textarea:focus { border-color: var(--accent); background: #fff; }
+  .chat-attach, .chat-send { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; border: 0; }
+  .chat-attach { color: var(--muted); }
+  .chat-attach:hover { background: #f0f2f7; color: var(--accent); }
+  .chat-send { background: var(--accent); color: #fff; transition: transform .15s, background .15s; }
+  .chat-send:hover { background: #174da0; transform: scale(1.05); }
+  .chat-foot { margin: 0; padding: 2px 14px 10px; font-size: 11.5px; color: var(--muted); background: #fff; text-align: center; }
+
+  .chat-launch { position: fixed; z-index: 39; right: 22px; bottom: 22px; display: flex; align-items: center; gap: 10px;
+    border: 0; cursor: pointer; color: #fff; font: inherit; font-weight: 700; font-size: 15px; padding: 14px 20px 14px 16px; border-radius: 99px;
+    background: linear-gradient(120deg, var(--accent), #6a5cf6); box-shadow: 0 12px 30px -8px rgba(31, 95, 191, .6);
+    transition: transform .2s, opacity .2s; animation: launchIn .5s .6s cubic-bezier(.2,.9,.3,1.4) both; }
+  .chat-launch:hover { transform: translateY(-2px) scale(1.03); }
+  .chat-open .chat-launch { opacity: 0; pointer-events: none; transform: scale(.8); }
+  .chat-launch .badge { position: absolute; top: -4px; right: -2px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--warm); font-size: 12px; display: grid; place-items: center; padding: 0 6px; border: 2px solid #fff; }
+  .chat-launch.ping { animation: wiggle .6s 2; }
+  @keyframes launchIn { from { opacity: 0; transform: translateY(30px) scale(.8); } }
+  @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  @media (max-width: 520px) { .chat-launch-text { display: none; } .chat-launch { padding: 16px; } }
+</style>
