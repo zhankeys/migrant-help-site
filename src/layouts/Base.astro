@@ -130,6 +130,7 @@ const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active'
   .lang ul a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--fg); text-decoration: none; font-weight: 600; }
   .lang ul a:hover { background: var(--accent-bg); color: var(--accent); }
   .lang ul a[aria-current] { background: var(--accent-bg); color: var(--accent); }
+  :lang(zh) body { font-family: 'Manrope Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif; }
   :lang(hi) body, body:lang(hi) { font-family: 'Manrope Variable', 'Nirmala UI', 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif; }
   @media (max-width: 640px) {
     .wrap { padding: 0 16px; } main { padding: 24px 16px 56px; }

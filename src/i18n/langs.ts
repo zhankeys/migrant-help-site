@@ -8,6 +8,7 @@ export const LANGS = {
   uz: { name: 'Oʻzbekcha', short: 'UZ', locale: 'uz-UZ' },
   ky: { name: 'Кыргызча', short: 'KG', locale: 'ky-KG' },
   hi: { name: 'हिन्दी', short: 'HI', locale: 'hi-IN' },
+  zh: { name: '中文', short: 'ZH', locale: 'zh-CN' },
 } as const;
 
 export type Lang = keyof typeof LANGS;

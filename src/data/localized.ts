@@ -7,8 +7,9 @@ import tg from '../i18n/content/tg';
 import uz from '../i18n/content/uz';
 import ky from '../i18n/content/ky';
 import hi from '../i18n/content/hi';
+import zh from '../i18n/content/zh';
 
-const content: Partial<Record<Lang, Content>> = { en, tg, uz, ky, hi };
+const content: Partial<Record<Lang, Content>> = { en, tg, uz, ky, hi, zh };
 
 export function getCategories(lang: Lang): Category[] {
   const c = content[lang];
