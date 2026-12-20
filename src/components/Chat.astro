@@ -1,57 +1,63 @@
 ---
 import { CHAT, SITE } from '../config';
-const quick = CHAT.quick;
+import { t, LANGS, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const C = t(lang).chat;
+const quick = C.quick;
+// тексты, которые нужны скрипту чата в браузере
+const js = { failed: C.failed, online: C.online, noServer: C.noServer, leave: C.leave, tooBig: C.tooBig, tgFail: C.tgFail, tgLink: C.tgLink, locale: LANGS[lang].locale, langName: LANGS[lang].name, lang };
 ---
-<aside id="chat" class="chat" aria-label="Чат с консультантом" data-api={CHAT.api} data-greeting={CHAT.greeting} data-tg={SITE.telegram}>
+<aside id="chat" class="chat" aria-label={C.aria} data-api={CHAT.api} data-tg={SITE.telegram} data-i18n={JSON.stringify(js)}>
   <div class="chat-head">
     <div class="chat-ava" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.2 0-8 2.1-8 5v1.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V19c0-2.9-3.8-5-8-5Z"/></svg>
       <span class="chat-dot" data-dot></span>
     </div>
     <div class="chat-who">
-      <strong>{CHAT.consultant}</strong>
-      <small data-status>{CHAT.hours}</small>
+      <strong>{C.consultant}</strong>
+      <small data-status>{C.hours}</small>
     </div>
-    <button class="chat-x" type="button" data-close aria-label="Свернуть чат">
+    <button class="chat-x" type="button" data-close aria-label={C.close}>
       <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
   </div>
 
   <div class="chat-body" data-body>
-    <div class="msg op intro"><div class="bubble">{CHAT.greeting}</div></div>
+    <div class="msg op intro"><div class="bubble">{C.greeting}</div></div>
     <div class="chips" data-chips>
       {quick.map((q) => <button type="button" class="chip">{q}</button>)}
     </div>
     <div data-list></div>
     <form class="contact-card" data-contact hidden>
-      <p><b>Как с вами связаться?</b><br />Если закроете страницу, ответим по телефону или в Telegram.</p>
-      <input name="name" placeholder="Ваше имя" autocomplete="name" maxlength="80" />
-      <input name="contact" placeholder="Телефон или @telegram" autocomplete="tel" maxlength="80" required />
-      <div class="row"><button class="btn btn-sm" type="submit">Сохранить</button><button class="link" type="button" data-skip>Пропустить</button></div>
+      <p><b>{C.contactQ}</b><br />{C.contactP}</p>
+      <input name="name" placeholder={C.name} autocomplete="name" maxlength="80" />
+      <input name="contact" placeholder={C.contact} autocomplete="tel" maxlength="80" required />
+      <div class="row"><button class="btn btn-sm" type="submit">{C.save}</button><button class="link" type="button" data-skip>{C.skip}</button></div>
     </form>
     <div class="msg op typing" data-typing hidden><div class="bubble"><i></i><i></i><i></i></div></div>
   </div>
 
   <div class="chat-file" data-filebar hidden>
     <span data-filename></span>
-    <button type="button" data-fileclear aria-label="Убрать файл">×</button>
+    <button type="button" data-fileclear aria-label={C.removeFile}>×</button>
   </div>
   <form class="chat-input" data-form>
-    <label class="chat-attach" title="Прикрепить фото или документ">
+    <label class="chat-attach" title={C.attach}>
       <input type="file" data-file accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.rtf" hidden />
       <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
     </label>
-    <textarea data-text rows="1" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
-    <button class="chat-send" type="submit" aria-label="Отправить">
+    <textarea data-text rows="1" placeholder={C.placeholder} aria-label={C.message}></textarea>
+    <button class="chat-send" type="submit" aria-label={C.send}>
       <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
     </button>
   </form>
-  <p class="chat-foot">Отвечает живой специалист. Можно прислать фото паспорта и документов.</p>
+  <p class="chat-foot">{C.foot}</p>
 </aside>
 
-<button id="chat-launch" class="chat-launch" type="button" aria-label="Открыть чат с консультантом">
+<button id="chat-launch" class="chat-launch" type="button" aria-label={C.launch}>
   <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" transform="translate(0 1.5)"/></svg>
-  <span class="chat-launch-text">Чат с консультантом</span>
+  <span class="chat-launch-text">{C.launchText}</span>
   <span class="badge" data-badge hidden>1</span>
 </button>
 
@@ -61,6 +67,7 @@ const quick = CHAT.quick;
   const root = document.getElementById('chat')!;
   const launch = document.getElementById('chat-launch')!;
   const API = root.dataset.api!;
+  const L = JSON.parse(root.dataset.i18n!) as Record<string, string>;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(`[data-${s}]`)!;
   const list = $('list'), body = $('body'), form = $<HTMLFormElement>('form'), text = $<HTMLTextAreaElement>('text');
   const fileIn = $<HTMLInputElement>('file'), filebar = $('filebar'), typing = $('typing');
@@ -96,7 +103,7 @@ const quick = CHAT.quick;
   }));
 
   // ----- отрисовка -----
-  const time = (ts: number) => new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  const time = (ts: number) => new Date(ts).toLocaleTimeString(L.locale, { hour: '2-digit', minute: '2-digit' });
   function render(m: Msg) {
     const el = document.createElement('div');
     el.className = `msg ${m.from}${m.failed ? ' failed' : ''}`;
@@ -120,7 +127,7 @@ const quick = CHAT.quick;
     }
     if (m.text) { const p = document.createElement('div'); p.textContent = m.text; b.append(p); }
     const t = document.createElement('small');
-    t.textContent = m.failed ? 'Не отправлено · нажмите, чтобы повторить' : time(m.ts);
+    t.textContent = m.failed ? L.failed : time(m.ts);
     el.append(b, t);
     return el;
   }
@@ -137,7 +144,7 @@ const quick = CHAT.quick;
   function setStatus(on: boolean | null) {
     online = !!on;
     dot.className = 'chat-dot' + (on ? ' on' : on === null ? ' off' : '');
-    status.textContent = on ? 'В сети · отвечаем за несколько минут' : on === null ? 'Нет связи с сервером' : 'Оставьте сообщение, мы ответим';
+    status.textContent = on ? L.online : on === null ? L.noServer : L.leave;
   }
   async function poll() {
     clearTimeout(pollTimer);
@@ -173,7 +180,7 @@ const quick = CHAT.quick;
   fileIn.addEventListener('change', () => {
     const f = fileIn.files?.[0];
     if (!f) return;
-    if (f.size > 10 * 1024 * 1024) { alertMsg('Файл больше 10 МБ. Сожмите фото или пришлите по частям.'); fileIn.value = ''; return; }
+    if (f.size > 10 * 1024 * 1024) { alertMsg(L.tooBig); fileIn.value = ''; return; }
     pendingFile = f; $('filename').textContent = `📎 ${f.name}`; filebar.hidden = false; text.focus();
   });
   $('fileclear').addEventListener('click', () => { pendingFile = null; fileIn.value = ''; filebar.hidden = true; });
@@ -195,7 +202,7 @@ const quick = CHAT.quick;
     try {
       const r = await fetch(`${API}/send`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ sid: store.sid, text: payload.text, page: location.pathname + ' — ' + document.title, name: store.name, contact: store.contact,
+        body: JSON.stringify({ sid: store.sid, text: payload.text, page: (L.lang !== 'ru' ? `[${L.langName}] ` : '') + location.pathname + ' — ' + document.title, name: store.name, contact: store.contact,
           file: payload.file ? { name: payload.file.name, type: payload.file.type, data: await toB64(payload.file) } : undefined }),
       });
       const j = await r.json().catch(() => ({}));
@@ -209,12 +216,12 @@ const quick = CHAT.quick;
       poll();
     } catch (e) {
       el.classList.remove('sending'); el.classList.add('failed');
-      el.querySelector('small')!.textContent = 'Не отправлено · нажмите, чтобы повторить';
+      el.querySelector('small')!.textContent = L.failed;
       el.addEventListener('click', () => sendMsg(payload, el), { once: true });
       if (!document.querySelector('.msg.sys.tg')) {
         const s = render({ id: 0, from: 'sys', text: '', ts: Date.now() });
         s.classList.add('tg');
-        s.querySelector('.bubble')!.innerHTML = `Сейчас не получается отправить сообщение. Попробуйте ещё раз или напишите нам <a href="${root.dataset.tg}" target="_blank" rel="noopener">в Telegram</a>.`;
+        s.querySelector('.bubble')!.innerHTML = `${L.tgFail} <a href="${root.dataset.tg}" target="_blank" rel="noopener">${L.tgLink}</a>.`;
         s.querySelector('small')!.remove();
         list.append(s); scrollDown();
       }

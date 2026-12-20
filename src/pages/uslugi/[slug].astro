@@ -1,40 +1,10 @@
 ---
-import { url } from '../../lib/url';
-import Base from '../../layouts/Base.astro';
-import Marks from '../../components/Marks.astro';
-import { allServices } from '../../data/services';
+import Service from '../../views/Service.astro';
+import { getAllServices } from '../../data/localized';
 
 export function getStaticPaths() {
-  return allServices.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+  return getAllServices('ru').map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
 }
 const { service } = Astro.props;
-const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
 ---
-<Base title={service.title} description={service.includes}>
-  <div class="crumbs"><a href={url("/uslugi")}>Услуги</a> / <a href={url(`/uslugi#${service.category.slug}`)}>{service.category.title}</a></div>
-  <h1>{service.title}</h1>
-  <p class="lead">{service.includes}</p>
-  <Marks marks={service.marks} />
-
-  <h2>Бланки</h2>
-  {service.blanks && service.blanks.length > 0 ? (
-    <ul class="list">
-      {service.blanks.map((b) => (
-        <li>
-          <a href={url(b.file)} download>{b.title}</a><br />
-          <small>Проверено {fmt(b.checked)} · <a href={b.source} rel="nofollow noopener">источник</a></small>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p class="note">Бланк для этой услуги скоро появится. Пока <a href="#chat" data-open-chat>напишите нам в чат</a> — пришлём актуальный бланк или заполним за вас.</p>
-  )}
-
-  <h2>Заказать помощь</h2>
-  <div class="grid">
-    <a class="card" href="#chat" data-open-chat={`Здравствуйте! Нужно заполнить под ключ: ${service.title}`}><div class="ico" style="--hue:#eaf1fd">✍️</div><h3>Заполнение под ключ</h3><p>Пришлите в чат фото паспорта и других документов, вернём готовый бланк.</p></a>
-    <a class="card" href="#chat" data-open-chat={`Здравствуйте! Хочу проверить заполненный бланк: ${service.title}`}><div class="ico" style="--hue:#fff1e0">🔍</div><h3>Проверка</h3><p>Пришлите заполненный бланк, укажем ошибки.</p></a>
-    <a class="card" href="#chat" data-open-chat={`Здравствуйте! Вопрос по услуге: ${service.title}`}><div class="ico" style="--hue:#f1ecff">💬</div><h3>Консультация</h3><p>Опишите ситуацию, подскажем, что делать.</p></a>
-  </div>
-  <p style="margin-top:24px"><a class="btn" href="#chat" data-open-chat={`Здравствуйте! Вопрос по услуге: ${service.title}`}>💬 Написать консультанту</a></p>
-</Base>
+<Service lang="ru" service={service} />

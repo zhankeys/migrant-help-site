@@ -1,0 +1,32 @@
+---
+import { url, lurl } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import { getAllServices } from '../data/localized';
+import { t, type Lang } from '../i18n';
+import { fmtDate } from '../i18n/date';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = t(lang);
+const seen = new Set<string>();
+const rows = getAllServices(lang)
+  .flatMap((s) => (s.blanks ?? []).map((b) => ({ ...b, service: s })))
+  .filter((r) => (seen.has(r.file) ? false : (seen.add(r.file), true)));
+const fmt = fmtDate;
+---
+<Base lang={lang} title={T.blanks.title}>
+  <h1>{T.blanks.title}</h1>
+  <p class="lead">{T.blanks.lead} <a href="#chat" data-open-chat>{T.blanks.leadLink}</a>.</p>
+  {T.blanks.ruOnly && <p class="note">{T.blanks.ruOnly}</p>}
+  {rows.length > 0 ? (
+    <ul class="list">
+      {rows.map((r) => (
+        <li>
+          <a href={url(r.file)} download>{r.title}</a> — <a href={lurl(lang, `/uslugi/${r.service.slug}`)}>{r.service.title}</a><br />
+          <small>{T.blanks.checked} {fmt(r.checked)} · <a href={r.source} rel="nofollow noopener">{T.blanks.source}</a></small>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="note">{T.blanks.emptyA} <a href="#chat" data-open-chat>{T.blanks.emptyLink}</a>.</p>
+  )}
+</Base>

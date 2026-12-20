@@ -1,0 +1,14 @@
+---
+import Service from '../../../views/Service.astro';
+import { getAllServices } from '../../../data/localized';
+import { OTHER_LANGS, type Lang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return OTHER_LANGS.flatMap((lang) =>
+    getAllServices(lang).map((s) => ({ params: { lang, slug: s.slug }, props: { service: s } })),
+  );
+}
+const lang = Astro.params.lang as Lang;
+const { service } = Astro.props;
+---
+<Service lang={lang} service={service} />

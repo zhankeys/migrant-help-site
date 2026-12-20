@@ -1,0 +1,58 @@
+---
+import { lurl } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import Marks from '../components/Marks.astro';
+import { getCategories } from '../data/localized';
+import { allServices as ruServices } from '../data/services';
+import { look } from '../data/look';
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const T = t(lang);
+const categories = getCategories(lang);
+// русские названия тоже участвуют в поиске: многие ищут по словам «патент», «РВП»
+const ruTitle = Object.fromEntries(ruServices.map((s) => [s.slug, lang === 'ru' ? '' : s.title]));
+---
+<Base lang={lang} title={T.services.title}>
+  <h1>{T.services.h1}</h1>
+  <p class="lead">{T.services.lead}</p>
+  <p class="hint">{T.services.hintA} <a href="#chat" data-open-chat>{T.services.hintLink}</a>{T.services.hintB}</p>
+  <input type="search" id="q" placeholder={T.services.search} aria-label={T.services.searchAria} />
+
+  {categories.map((c) => (
+    <section data-cat>
+      <h2 id={c.slug} class="cat-h"><span class="ico" style={`--hue:${look(c.slug).hue}`}>{look(c.slug).icon}</span>{c.title}</h2>
+      <div class="grid">
+        {c.services.map((s) => (
+          <a class="card" href={lurl(lang, `/uslugi/${s.slug}`)} data-search={`${s.title} ${s.includes} ${c.title} ${ruTitle[s.slug] ?? ''}`.toLowerCase()}>
+            <h3>{s.title}</h3>
+            <p>{s.includes}</p>
+            <Marks marks={s.marks} lang={lang} />
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  const input = document.getElementById('q') as HTMLInputElement;
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('section[data-cat]').forEach((sec) => {
+      let shown = 0;
+      sec.querySelectorAll<HTMLElement>('[data-search]').forEach((el) => {
+        const ok = !q || (el.dataset.search ?? '').includes(q);
+        el.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      sec.style.display = shown ? '' : 'none';
+    });
+  });
+</script>
+
+<style>
+  .cat-h { display: flex; align-items: center; gap: 12px; scroll-margin-top: 90px; }
+  .cat-h .ico { margin: 0; width: 42px; height: 42px; font-size: 21px; }
+  .hint { color: var(--muted); margin: -4px 0 16px; }
+</style>

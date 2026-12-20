@@ -1,36 +1,64 @@
 ---
-import { url, stripBase } from '../lib/url';
+import { url, lurl, pagePath } from '../lib/url';
 import '@fontsource-variable/manrope';
 import Chat from '../components/Chat.astro';
 import { SITE } from '../config';
-interface Props { title?: string; description?: string }
-const { title, description = SITE.tagline } = Astro.props;
-const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
-const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
+import { t, LANGS, LANG_CODES, type Lang } from '../i18n';
+interface Props { lang: Lang; title?: string; description?: string }
+const { lang } = Astro.props;
+const T = t(lang);
+const { title, description = T.site.tagline } = Astro.props;
+const fullTitle = title ? `${title} — ${T.site.name}` : T.site.name;
+const here = pagePath(Astro.url.pathname);
+const path = here.replace(/\/$/, '') || '/';
 const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active' : undefined);
 ---
 <!doctype html>
-<html lang="ru">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1f5fbf" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {LANG_CODES.map((l) => <link rel="alternate" hreflang={l} href={lurl(l, here)} />)}
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>" />
     <script is:inline>
       // чтобы панель чата не «прыгала» при загрузке на широких экранах
       try { var s = JSON.parse(localStorage.getItem('chat.v1') || '{}'); if (innerWidth >= 1200 && !s.closed) document.documentElement.classList.add('chat-open'); } catch (e) {}
     </script>
+    <script is:inline define:vars={{ lang, alts: Object.fromEntries(LANG_CODES.map((l) => [l, lurl(l, here)])) }}>
+      // Первый визит: если язык браузера есть на сайте (таджикский, узбекский...), открываем страницу на нём.
+      // Выбор в переключателе запоминается: по основному адресу сайта человек попадёт на свой язык.
+      try {
+        var saved = localStorage.getItem('lang');
+        if (!saved) {
+          var pref = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).find(function (x) { return alts[x]; });
+          localStorage.setItem('lang', pref || lang);
+          if (pref && pref !== lang) location.replace(alts[pref] + location.hash);
+        } else if (lang === 'ru' && saved !== 'ru' && alts[saved]) {
+          // вернулся на русскую страницу, а раньше выбрал другой язык — открываем на выбранном
+          location.replace(alts[saved] + location.hash);
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="top">
       <div class="wrap top-in">
-        <a href={url("/")} class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{SITE.name}</span></a>
+        <a href={lurl(lang, "/")} class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{T.site.name}</span></a>
         <nav>
-          <a href={url("/uslugi")} class={active('/uslugi')}>Услуги</a>
-          <a href={url("/blanki")} class={active('/blanki')}>Бланки</a>
-          <a href="#chat" class="btn btn-sm" data-open-chat>Написать консультанту</a>
+          <a href={lurl(lang, "/uslugi")} class={active('/uslugi')}>{T.nav.services}</a>
+          <a href={lurl(lang, "/blanki")} class={active('/blanki')}>{T.nav.blanks}</a>
+          <details class="lang">
+            <summary aria-label={T.nav.language} title={T.nav.language}><span aria-hidden="true">🌐</span> {LANGS[lang].short}</summary>
+            <ul>
+              {LANG_CODES.map((l) => (
+                <li><a href={lurl(l, here)} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? 'true' : undefined}>{LANGS[l].name}</a></li>
+              ))}
+            </ul>
+          </details>
+          <a href="#chat" class="btn btn-sm" data-open-chat>{T.nav.write}</a>
         </nav>
       </div>
     </header>
@@ -38,19 +66,19 @@ const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active'
     <footer class="foot">
       <div class="wrap foot-in">
         <div>
-          <a href={url("/")} class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{SITE.name}</span></a>
-          <p>Мы помогаем подготовить и заполнить документы. Подаёт документы сам заявитель в МВД, МФЦ или через Госуслуги. Мы не гарантируем решение государственных органов.</p>
-          <p>Бланки взяты с официальных источников. У каждого бланка указана дата последней проверки.</p>
+          <a href={lurl(lang, "/")} class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{T.site.name}</span></a>
+          <p>{T.foot.disclaimer}</p>
+          <p>{T.foot.blanks}</p>
         </div>
         <div class="foot-links">
-          <a href={url("/uslugi")}>Все услуги</a>
-          <a href={url("/blanki")}>Бланки</a>
-          <a href="#chat" data-open-chat>Чат с консультантом</a>
+          <a href={lurl(lang, "/uslugi")}>{T.foot.allServices}</a>
+          <a href={lurl(lang, "/blanki")}>{T.nav.blanks}</a>
+          <a href="#chat" data-open-chat>{T.foot.chat}</a>
           <a href={SITE.telegram} rel="noopener">Telegram</a>
         </div>
       </div>
     </footer>
-    <Chat />
+    <Chat lang={lang} />
     <script>
       // плавное появление блоков при прокрутке
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
@@ -61,6 +89,13 @@ const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active'
       const head = document.querySelector('.top') as HTMLElement;
       const onScroll = () => head.classList.toggle('scrolled', scrollY > 8);
       addEventListener('scroll', onScroll, { passive: true }); onScroll();
+      // переключатель языка: запоминаем выбор, закрываем список по клику вне его
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) => a.addEventListener('click', () => {
+        try { localStorage.setItem('lang', a.dataset.lang!); } catch {}
+        a.href += location.hash;
+      }));
+      const langBox = document.querySelector('details.lang') as HTMLDetailsElement | null;
+      document.addEventListener('click', (e) => { if (langBox && !langBox.contains(e.target as Node)) langBox.open = false; });
     </script>
   </body>
 </html>
@@ -87,6 +122,15 @@ const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active'
   nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   nav a:not(.btn) { text-decoration: none; color: var(--fg); font-weight: 600; padding: 8px 12px; border-radius: 10px; transition: background .15s; }
   nav a:not(.btn):hover, nav a.active { background: var(--accent-bg); color: var(--accent); }
+  .lang { position: relative; }
+  .lang summary { list-style: none; cursor: pointer; font-weight: 700; padding: 8px 12px; border-radius: 10px; white-space: nowrap; user-select: none; }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang summary:hover, .lang[open] summary { background: var(--accent-bg); color: var(--accent); }
+  .lang ul { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; list-style: none; margin: 0; padding: 6px; min-width: 170px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(20,40,90,.45); }
+  .lang ul a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--fg); text-decoration: none; font-weight: 600; }
+  .lang ul a:hover { background: var(--accent-bg); color: var(--accent); }
+  .lang ul a[aria-current] { background: var(--accent-bg); color: var(--accent); }
+  :lang(hi) body, body:lang(hi) { font-family: 'Manrope Variable', 'Nirmala UI', 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif; }
   @media (max-width: 640px) {
     .wrap { padding: 0 16px; } main { padding: 24px 16px 56px; }
     .top-in { flex-wrap: nowrap; } nav { flex-wrap: nowrap; gap: 2px; }

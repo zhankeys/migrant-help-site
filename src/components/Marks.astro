@@ -1,10 +1,12 @@
 ---
-import { markLabels, type Mark } from '../data/services';
-interface Props { marks: Mark[] }
-const { marks } = Astro.props;
+import type { Mark } from '../data/services';
+import { t, type Lang } from '../i18n';
+interface Props { marks: Mark[]; lang: Lang }
+const { marks, lang } = Astro.props;
+const labels = t(lang).marks;
 ---
 {marks.length > 0 && (
   <div class="tags">
-    {marks.map((m) => <span class={`tag tag-${m}`}>{markLabels[m]}</span>)}
+    {marks.map((m) => <span class={`tag tag-${m}`}>{labels[m]}</span>)}
   </div>
 )}

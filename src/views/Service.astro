@@ -1,0 +1,41 @@
+---
+import { url, lurl } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import Marks from '../components/Marks.astro';
+import type { LService } from '../data/localized';
+import { t, type Lang } from '../i18n';
+import { fmtDate } from '../i18n/date';
+interface Props { lang: Lang; service: LService }
+const { lang, service } = Astro.props;
+const T = t(lang);
+const fmt = fmtDate;
+---
+<Base lang={lang} title={service.title} description={service.includes}>
+  <div class="crumbs"><a href={lurl(lang, "/uslugi")}>{T.nav.services}</a> / <a href={lurl(lang, `/uslugi#${service.category.slug}`)}>{service.category.title}</a></div>
+  <h1>{service.title}</h1>
+  <p class="lead">{service.includes}</p>
+  <Marks marks={service.marks} lang={lang} />
+
+  <h2>{T.service.blanksH}</h2>
+  {T.blanks.ruOnly && service.blanks && service.blanks.length > 0 && <p class="note">{T.blanks.ruOnly}</p>}
+  {service.blanks && service.blanks.length > 0 ? (
+    <ul class="list">
+      {service.blanks.map((b) => (
+        <li>
+          <a href={url(b.file)} download>{b.title}</a><br />
+          <small>{T.blanks.checked} {fmt(b.checked)} · <a href={b.source} rel="nofollow noopener">{T.blanks.source}</a></small>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="note">{T.service.noBlankA} <a href="#chat" data-open-chat>{T.service.noBlankLink}</a> {T.service.noBlankB}</p>
+  )}
+
+  <h2>{T.service.orderH}</h2>
+  <div class="grid">
+    <a class="card" href="#chat" data-open-chat={`${T.service.msgTurnkey} ${service.title}`}><div class="ico" style="--hue:#eaf1fd">✍️</div><h3>{T.home.turnkeyT}</h3><p>{T.service.turnkeyP}</p></a>
+    <a class="card" href="#chat" data-open-chat={`${T.service.msgCheck} ${service.title}`}><div class="ico" style="--hue:#fff1e0">🔍</div><h3>{T.home.checkT}</h3><p>{T.service.checkP}</p></a>
+    <a class="card" href="#chat" data-open-chat={`${T.service.msgConsult} ${service.title}`}><div class="ico" style="--hue:#f1ecff">💬</div><h3>{T.home.consultT}</h3><p>{T.service.consultP}</p></a>
+  </div>
+  <p style="margin-top:24px"><a class="btn" href="#chat" data-open-chat={`${T.service.msgConsult} ${service.title}`}>💬 {T.nav.write}</a></p>
+</Base>
