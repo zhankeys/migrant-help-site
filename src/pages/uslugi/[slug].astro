@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Marks from '../../components/Marks.astro';
 import { allServices } from '../../data/services';
@@ -10,7 +11,7 @@ const { service } = Astro.props;
 const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
 ---
 <Base title={service.title} description={service.includes}>
-  <div class="crumbs"><a href="/uslugi">Услуги</a> / <a href={`/uslugi#${service.category.slug}`}>{service.category.title}</a></div>
+  <div class="crumbs"><a href={url("/uslugi")}>Услуги</a> / <a href={url(`/uslugi#${service.category.slug}`)}>{service.category.title}</a></div>
   <h1>{service.title}</h1>
   <p class="lead">{service.includes}</p>
   <Marks marks={service.marks} />
@@ -20,7 +21,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('ru-RU');
     <ul class="list">
       {service.blanks.map((b) => (
         <li>
-          <a href={b.file} download>{b.title}</a><br />
+          <a href={url(b.file)} download>{b.title}</a><br />
           <small>Проверено {fmt(b.checked)} · <a href={b.source} rel="nofollow noopener">источник</a></small>
         </li>
       ))}

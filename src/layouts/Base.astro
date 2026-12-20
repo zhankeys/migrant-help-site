@@ -1,11 +1,12 @@
 ---
+import { url, stripBase } from '../lib/url';
 import '@fontsource-variable/manrope';
 import Chat from '../components/Chat.astro';
 import { SITE } from '../config';
 interface Props { title?: string; description?: string }
 const { title, description = SITE.tagline } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active' : undefined);
 ---
 <!doctype html>
@@ -25,10 +26,10 @@ const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active'
   <body>
     <header class="top">
       <div class="wrap top-in">
-        <a href="/" class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{SITE.name}</span></a>
+        <a href={url("/")} class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{SITE.name}</span></a>
         <nav>
-          <a href="/uslugi" class={active('/uslugi')}>Услуги</a>
-          <a href="/blanki" class={active('/blanki')}>Бланки</a>
+          <a href={url("/uslugi")} class={active('/uslugi')}>Услуги</a>
+          <a href={url("/blanki")} class={active('/blanki')}>Бланки</a>
           <a href="#chat" class="btn btn-sm" data-open-chat>Написать консультанту</a>
         </nav>
       </div>
@@ -37,13 +38,13 @@ const active = (p: string) => (path === p || path.startsWith(p + '/') ? 'active'
     <footer class="foot">
       <div class="wrap foot-in">
         <div>
-          <a href="/" class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{SITE.name}</span></a>
+          <a href={url("/")} class="logo"><span class="logo-mark" aria-hidden="true">М</span><span>{SITE.name}</span></a>
           <p>Мы помогаем подготовить и заполнить документы. Подаёт документы сам заявитель в МВД, МФЦ или через Госуслуги. Мы не гарантируем решение государственных органов.</p>
           <p>Бланки взяты с официальных источников. У каждого бланка указана дата последней проверки.</p>
         </div>
         <div class="foot-links">
-          <a href="/uslugi">Все услуги</a>
-          <a href="/blanki">Бланки</a>
+          <a href={url("/uslugi")}>Все услуги</a>
+          <a href={url("/blanki")}>Бланки</a>
           <a href="#chat" data-open-chat>Чат с консультантом</a>
           <a href={SITE.telegram} rel="noopener">Telegram</a>
         </div>

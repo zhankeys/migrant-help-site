@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import { categories, allServices } from '../data/services';
 import { look } from '../data/look';
@@ -14,7 +15,7 @@ const blanksCount = new Set(allServices.flatMap((s) => (s.blanks ?? []).map((b) 
       <p class="lead">Патент, регистрация, РВП, ВНЖ, гражданство. Скачайте актуальный бланк и заполните сами, или пришлите документы в чат — мы заполним за вас.</p>
       <div class="hero-cta">
         <a class="btn" href="#chat" data-open-chat>💬 Задать вопрос консультанту</a>
-        <a class="btn btn-ghost" href="/uslugi">Все услуги</a>
+        <a class="btn btn-ghost" href={url("/uslugi")}>Все услуги</a>
       </div>
       <ul class="stats">
         <li><b>{allServices.length}</b><span>услуг</span></li>
@@ -47,7 +48,7 @@ const blanksCount = new Set(allServices.flatMap((s) => (s.blanks ?? []).map((b) 
   <h2 class="reveal">Разделы</h2>
   <div class="grid">
     {categories.map((c) => (
-      <a class="card" href={`/uslugi#${c.slug}`}>
+      <a class="card" href={url(`/uslugi#${c.slug}`)}>
         <div class="ico" style={`--hue:${look(c.slug).hue}`}>{look(c.slug).icon}</div>
         <h3>{c.title}</h3>
         <p>{c.intro}</p>

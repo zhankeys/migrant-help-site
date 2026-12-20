@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Marks from '../../components/Marks.astro';
 import { categories } from '../../data/services';
@@ -15,7 +16,7 @@ import { look } from '../../data/look';
       <h2 id={c.slug} class="cat-h"><span class="ico" style={`--hue:${look(c.slug).hue}`}>{look(c.slug).icon}</span>{c.title}</h2>
       <div class="grid">
         {c.services.map((s) => (
-          <a class="card" href={`/uslugi/${s.slug}`} data-search={`${s.title} ${s.includes} ${c.title}`.toLowerCase()}>
+          <a class="card" href={url(`/uslugi/${s.slug}`)} data-search={`${s.title} ${s.includes} ${c.title}`.toLowerCase()}>
             <h3>{s.title}</h3>
             <p>{s.includes}</p>
             <Marks marks={s.marks} />
