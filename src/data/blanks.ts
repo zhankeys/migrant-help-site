@@ -4,7 +4,7 @@
 import type { Blank } from './services';
 
 const G = 'https://base.garant.ru';
-const CHECKED = '2026-12-14';
+const CHECKED = '2026-12-21';
 
 const b = (title: string, file: string, source: string): Blank => ({
   title,
